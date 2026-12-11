@@ -59,7 +59,7 @@ public class AccesoAppService:SmartPantryAppService, IAccesoAppService
         ;    }
     [Authorize]
     //Metodo para obtener la sesion actual del usuario
-    public async Task<ResultadoRegistroDto> ObtenerSesionActualAsync()
+    public async Task<ResultadoRegistroDto> GetSesionActualAsync()
     {
         var usuario = await _userManager.GetByIdAsync(CurrentUser.GetId());
         return new ResultadoRegistroDto

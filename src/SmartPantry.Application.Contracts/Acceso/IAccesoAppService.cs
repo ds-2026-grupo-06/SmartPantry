@@ -9,4 +9,5 @@ namespace SmartPantry.Acceso;
 public interface IAccesoAppService: IApplicationService
 {
     Task<ResultadoRegistroDto> RegistrarAsync(RegistrarUsuarioDto input);
+    Task<ResultadoRegistroDto> GetSesionActualAsync();
 }
