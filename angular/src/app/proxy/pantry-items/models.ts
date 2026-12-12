@@ -2,7 +2,7 @@ import type { EstadoPantryItem } from './estado-pantry-item.enum';
 import type { AuditedEntityDto } from '@abp/ng.core';
 
 export interface CreateUpdatePantryItemDto {
-  idPropietario: string;
+  idPropietario?: string;
   nombreProducto: string;
   estado: EstadoPantryItem;
   fechaVencimiento?: string | null;
