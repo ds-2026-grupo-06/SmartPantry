@@ -5,6 +5,7 @@ import { AuthService } from '@abp/ng.core';
 import { ToasterService } from '@abp/ng.theme.shared';
 import { AccesoService } from '../../proxy/acceso/acceso.service';
 import { RegistrarUsuarioDto } from '../../proxy/acceso/models';
+import {Router} from '@angular/router'
 
 
 @Component({
@@ -18,6 +19,7 @@ export class Registro {
   private readonly accesoService = inject(AccesoService);
   private readonly authService = inject(AuthService);
   private readonly toaster = inject(ToasterService);
+  private readonly router = inject(Router);
 
   form = this.formBuilder.group({
     nombreUsuario: ['', [Validators.required, Validators.maxLength(100)]],
@@ -32,7 +34,7 @@ export class Registro {
     this.accesoService.registrar(this.form.value as RegistrarUsuarioDto).subscribe({
       next: () => {
         this.toaster.success('Registro exitoso');
-        this.authService.navigateToLogin();
+        this.router.navigate(['/login']);
       }
     });
   }
