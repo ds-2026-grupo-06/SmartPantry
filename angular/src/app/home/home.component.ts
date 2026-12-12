@@ -1,21 +1,21 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AuthService } from '@abp/ng.core';
-import { Router, RouterLink } from '@angular/router';
+import { AuthService, LocalizationPipe } from '@abp/ng.core';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink]
+  imports: [LocalizationPipe]
 })
 export class HomeComponent {
-  private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  private authService = inject(AuthService);
 
-  cerrarSesion(): void {
-    this.authService.logout().subscribe(() => {
-      this.router.navigate(['/login']);
-    });
+  get hasLoggedIn(): boolean {
+    return this.authService.isAuthenticated
+  }
+
+  login() {
+    this.authService.navigateToLogin();
   }
 }

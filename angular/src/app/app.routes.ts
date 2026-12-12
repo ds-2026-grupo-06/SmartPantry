@@ -1,36 +1,14 @@
-import { inject } from '@angular/core';
-import { AuthService } from '@abp/ng.core';
-import { CanActivateFn, Router, Routes } from '@angular/router';
-
-export const sesionGuard: CanActivateFn = () => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-  return authService.isAuthenticated ? true : router.createUrlTree(['/login']);
-};
-
+import { authGuard, permissionGuard } from '@abp/ng.core';
+import { Routes } from '@angular/router';
 export const APP_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'login',
-  },
-  {
-    path: 'login',
-    loadComponent: () => import('./acceso/login/login').then(c => c.Login),
-  },
-  {
-    path: 'registro',
-    loadComponent: () => import('./acceso/registro/registro').then(m => m.Registro),
-  },
-  {
-    path: 'home',
     loadComponent: () => import('./home/home.component').then(c => c.HomeComponent),
-    canActivate: [sesionGuard],
   },
   {
-    path: 'pantry',
-    loadComponent: () => import('./pantry/pantry.component').then(m => m.PantryComponent),
-    canActivate: [sesionGuard],
+    path: 'account',
+    loadChildren: () => import('@abp/ng.account').then(c => c.createRoutes()),
   },
   {
     path: 'identity',
@@ -43,5 +21,10 @@ export const APP_ROUTES: Routes = [
   {
     path: 'setting-management',
     loadChildren: () => import('@abp/ng.setting-management').then(c => c.createRoutes()),
+  },
+  {
+    path: 'pantry',
+    loadComponent: () => import('./pantry/pantry.component').then(m => m.PantryComponent),
+    canActivate: [authGuard] // <-- Esto es lo que fuerza el login de ABP
   },
 ];

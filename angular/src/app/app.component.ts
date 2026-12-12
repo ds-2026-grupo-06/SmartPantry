@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { DynamicLayoutComponent } from '@abp/ng.core';
 import { LoaderBarComponent } from '@abp/ng.theme.shared';
 
 @Component({
   selector: 'app-root',
   template: `
     <abp-loader-bar />
-    <router-outlet />
+    <abp-dynamic-layout />
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [LoaderBarComponent, RouterOutlet],
+  imports: [LoaderBarComponent, DynamicLayoutComponent],
 })
-export class AppComponent { }
+export class AppComponent {}

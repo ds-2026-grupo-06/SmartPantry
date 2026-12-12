@@ -6,7 +6,7 @@ const oAuthConfig = {
   issuer: 'https://localhost:44303/',
   redirectUri: baseUrl,
   clientId: 'SmartPantry_App',
-  responseType: 'password',
+  responseType: 'code',
   scope: 'offline_access SmartPantry',
   requireHttps: true,
 };
