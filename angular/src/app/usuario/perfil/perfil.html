@@ -1,0 +1,125 @@
+<!-- Contenedor principal centrado con ancho máximo de 640px -->
+<div class="container py-4" style="max-width: 640px;">
+
+  <!-- ================= ENCABEZADO Y NAVEGACIÓN ================= -->
+  <!-- Título de la pantalla y enlace directo para volver a /home -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Mi Perfil</h2>
+    <a routerLink="/home" class="btn btn-outline-secondary btn-sm">Volver al inicio</a>
+  </div>
+
+  <!-- ================= ALERTAS DE ESTADO ================= -->
+  <!-- Muestra el mensaje rojo o verde solo si los signals tienen texto -->
+  @if (mensajeError()) {
+  <div class="alert alert-danger">{{ mensajeError() }}</div>
+  }
+
+  @if (mensajeExito()) {
+  <div class="alert alert-success">{{ mensajeExito() }}</div>
+  }
+
+  <!-- ================= CONTROL DE CARGA INICIAL ================= -->
+  <!-- Mientras cargando() es true muestra un aviso; cuando pasa a false dibuja el formulario -->
+  @if (cargando()) {
+  <div class="card p-4 text-center">
+    <p class="text-muted mb-0">Cargando información del perfil...</p>
+  </div>
+  } @else {
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+
+      <!-- ================= CABECERA DEL USUARIO (AVATAR Y ALIAS) ================= -->
+      <!-- Muestra la foto si hay URL cargada, o un círculo con la inicial del nombre -->
+      <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+        @if (perfilForm.get('fotoPerfil')?.value) {
+        <img [src]="perfilForm.get('fotoPerfil')?.value"
+             alt="Foto de perfil"
+             class="avatar-preview" />
+        } @else {
+        <div class="avatar-placeholder">
+          {{ (perfilForm.get('nombreVisible')?.value || nombreUsuario() || 'U').charAt(0).toUpperCase() }}
+        </div>
+        }
+
+        <!-- Nombre visible en vivo y @nombreUsuario de solo lectura -->
+        <div>
+          <h5 class="mb-0">{{ perfilForm.get('nombreVisible')?.value || nombreUsuario() }}</h5>
+          <small class="text-muted">@{{ nombreUsuario() }}</small>
+        </div>
+      </div>
+
+      <!-- ================= FORMULARIO DE EDICIÓN ================= -->
+      <!-- Conecta el formulario HTML con perfilForm y dispara guardarCambios() al enviar -->
+      <form [formGroup]="perfilForm" (ngSubmit)="guardarCambios()">
+
+        <!-- Campo 1: Nombre visible (obligatorio, máx. 100 caracteres) -->
+        <div class="mb-3">
+          <label for="nombreVisible" class="form-label">Nombre visible *</label>
+          <input id="nombreVisible"
+                 type="text"
+                 class="form-control"
+                 formControlName="nombreVisible"
+                 placeholder="Ej: Brian Wilbers" />
+          @if (perfilForm.get('nombreVisible')?.touched && perfilForm.get('nombreVisible')?.invalid) {
+          <small class="text-danger">
+            El nombre visible es obligatorio (máximo 100 caracteres).
+          </small>
+          }
+        </div>
+
+        <!-- Campo 2: Correo electrónico (obligatorio y con formato email válido) -->
+        <div class="mb-3">
+          <label for="correoElectronico" class="form-label">Correo electrónico *</label>
+          <input id="correoElectronico"
+                 type="email"
+                 class="form-control"
+                 formControlName="correoElectronico"
+                 placeholder="usuario@ejemplo.com" />
+          @if (perfilForm.get('correoElectronico')?.touched && perfilForm.get('correoElectronico')?.invalid) {
+          <small class="text-danger">
+            Ingresá un correo electrónico válido.
+          </small>
+          }
+        </div>
+
+        <!-- Campo 3: Foto de perfil (opcional; incluye botón para vaciar la URL) -->
+        <div class="mb-4">
+          <label for="fotoPerfil" class="form-label">Foto de perfil (URL opcional)</label>
+          <div class="input-group">
+            <input id="fotoPerfil"
+                   type="url"
+                   class="form-control"
+                   formControlName="fotoPerfil"
+                   placeholder="https://ejemplo.com/mi-foto.jpg" />
+            @if (perfilForm.get('fotoPerfil')?.value) {
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    (click)="limpiarFoto()">
+              Quitar
+            </button>
+            }
+          </div>
+          <small class="text-muted">Podés dejar este campo vacío si no querés mostrar imagen.</small>
+        </div>
+
+        <!-- ================= BOTONES DE ACCIÓN ================= -->
+        <!-- Descartar recarga los datos originales; Guardar envía el formulario y se bloquea mientras guarda -->
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="cargarPerfil()"
+                  [disabled]="guardando()">
+            Descartar cambios
+          </button>
+          <button type="submit"
+                  class="btn btn-primary"
+                  [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+  }
+</div>
