@@ -100,14 +100,66 @@ public class OpenFoodFactsProductCatalogClient : IExternalProductCatalogClient
             nutrients = "No se tiene información nutricional sobre el producto";
         }
 
+        // Normalizar Nutri-Score (solo aceptar A-E; ignorar "unknown" o "not-applicable")
+        string? nutriScore = null;
+        if (!string.IsNullOrWhiteSpace(p.NutriScoreGrade))
+        {
+            var grado = p.NutriScoreGrade.Trim().ToUpperInvariant();
+            if (grado is "A" or "B" or "C" or "D" or "E")
+            {
+                nutriScore = grado;
+            }
+        }
+
+        // Normalizar NOVA (solo aceptar 1 a 4)
+        int? novaGroup = p.NovaGroup is >= 1 and <= 4 ? p.NovaGroup : null;
+
+        // Priorizar ingredientes en español si existen, sino el texto general
+        var ingredientes = !string.IsNullOrWhiteSpace(p.IngredientsTextEs)
+            ? p.IngredientsTextEs.Trim()
+            : (!string.IsNullOrWhiteSpace(p.IngredientsText) ? p.IngredientsText.Trim() : null);
+
+        // Limpiar prefijos de idioma en alérgenos (ej: "en:milk, es:gluten" -> "milk, gluten")
+        string? alergenos = null;
+        if (!string.IsNullOrWhiteSpace(p.Allergens))
+        {
+            var listaLimpia = new List<string>();
+            foreach (var item in p.Allergens.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var limpio = item.Trim();
+                var indiceDosPuntos = limpio.IndexOf(':');
+                if (indiceDosPuntos >= 0 && indiceDosPuntos + 1 < limpio.Length)
+                {
+                    limpio = limpio[(indiceDosPuntos + 1)..];
+                }
+                if (!string.IsNullOrWhiteSpace(limpio))
+                {
+                    listaLimpia.Add(limpio);
+                }
+            }
+            if (listaLimpia.Count > 0)
+            {
+                alergenos = string.Join(", ", listaLimpia);
+            }
+        }
+
+        var imagen = !string.IsNullOrWhiteSpace(p.ImageFrontUrl)
+            ? p.ImageFrontUrl.Trim()
+            : (!string.IsNullOrWhiteSpace(p.ImageUrl) ? p.ImageUrl.Trim() : null);
+
         return new ExternalProductDto
         {
             Barcode = barcode,
-            Name = p.ProductName ?? "No se tiene información sobre el nombre del producto",
-            Brand = p.Brands ?? "No se tiene información sobre la marca del producto",
-            Quantity = p.Quantity ?? "No se tiene información sobre la cantidad del producto",
-            ImageUrl = p.ImageFrontUrl ?? "No se tiene información sobre la imagen del producto",
-            Nutrients = nutrients
+            Name = !string.IsNullOrWhiteSpace(p.ProductName) ? p.ProductName.Trim() : "No se tiene información sobre el nombre del producto",
+            Brand = !string.IsNullOrWhiteSpace(p.Brands) ? p.Brands.Trim() : "No se tiene información sobre la marca del producto",
+            Quantity = !string.IsNullOrWhiteSpace(p.Quantity) ? p.Quantity.Trim() : "No se tiene información sobre la cantidad del producto",
+            ImageUrl = imagen,
+            Nutrients = nutrients,
+            Categorias = !string.IsNullOrWhiteSpace(p.Categories) ? p.Categories.Trim() : null,
+            Ingredientes = ingredientes,
+            Alergenos = alergenos,
+            NutriScore = nutriScore,
+            NovaGroup = novaGroup
         };
     }
 
@@ -150,6 +202,27 @@ internal class OpenFoodFactsProductDto
 
     [JsonPropertyName("image_front_url")]
     public string? ImageFrontUrl { get; set; }
+
+    [JsonPropertyName("image_url")]
+    public string? ImageUrl { get; set; }
+
+    [JsonPropertyName("categories")]
+    public string? Categories { get; set; }
+
+    [JsonPropertyName("ingredients_text")]
+    public string? IngredientsText { get; set; }
+
+    [JsonPropertyName("ingredients_text_es")]
+    public string? IngredientsTextEs { get; set; }
+
+    [JsonPropertyName("allergens")]
+    public string? Allergens { get; set; }
+
+    [JsonPropertyName("nutriscore_grade")]
+    public string? NutriScoreGrade { get; set; }
+
+    [JsonPropertyName("nova_group")]
+    public int? NovaGroup { get; set; }
 
     [JsonPropertyName("nutriments")]
     public Dictionary<string, JsonElement>? Nutriments { get; set; }
