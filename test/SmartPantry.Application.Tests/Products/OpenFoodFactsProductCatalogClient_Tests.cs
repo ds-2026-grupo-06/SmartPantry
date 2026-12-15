@@ -133,7 +133,7 @@ public class OpenFoodFactsProductCatalogClient_Tests
         result.Name.ShouldBe("No se tiene información sobre el nombre del producto");
         result.Brand.ShouldBe("No se tiene información sobre la marca del producto");
         result.Quantity.ShouldBe("No se tiene información sobre la cantidad del producto");
-        result.ImageUrl.ShouldBe("No se tiene información sobre la imagen del producto");
+        result.ImageUrl.ShouldBeNull();
         result.Nutrients.ShouldBe("No se tiene información nutricional sobre el producto");
     }
 
