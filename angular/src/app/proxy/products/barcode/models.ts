@@ -5,8 +5,13 @@ export interface ExternalProductDto extends EntityDto<string> {
   name?: string;
   brand?: string;
   quantity?: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   nutrients?: string;
+  categorias?: string | null;
+  ingredientes?: string | null;
+  alergenos?: string | null;
+  nutriScore?: string | null;
+  novaGroup?: number | null;
 }
 
 export interface GetProductByBarcodeDto {
