@@ -49,4 +49,33 @@ export const APP_ROUTES: Routes = [
     loadComponent: () => import('./usuario/perfil/perfil').then(m => m.Perfil),
     canActivate: [sesionGuard],
   },
+  {
+    path: 'productos',
+    loadComponent: () => import('./productos/productos').then(m => m.Productos),
+    canActivate: [sesionGuard],
+  },
+  {
+    path: 'productos/busqueda-texto',
+    loadComponent: () =>
+      import('./productos/busqueda-texto/busqueda-texto').then(m => m.BusquedaTexto),
+    canActivate: [sesionGuard],
+  },
+  {
+    path: 'productos/busqueda-codigo',
+    loadComponent: () =>
+      import('./productos/busqueda-codigo/busqueda-codigo').then(m => m.BusquedaCodigo),
+    canActivate: [sesionGuard],
+  },
+  {
+    path: 'productos/agregar',
+    loadComponent: () =>
+      import('./productos/agregar/agregar').then(m => m.Agregar),
+    canActivate: [sesionGuard],
+  },
+  {
+    path: 'productos/detalle/:barcode',
+    loadComponent: () =>
+      import('./productos/detalle-producto/detalle-producto').then(m => m.DetalleProducto),
+    canActivate: [sesionGuard],
+  },
 ];
