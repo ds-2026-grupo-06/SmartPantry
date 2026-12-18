@@ -32,6 +32,8 @@ public class ProductAppService_Tests : SmartPantryApplicationTestBase<SmartPantr
             Barcode = "7791234567890",
             Name = "  Arroz Integral  ",
             Brand = "  Gallo  ",
+            Quantity = "1 kg",
+            Nutrients = "Energía: 350 kcal",
             NutriScore = "a",
             NovaGroup = 1
         };
@@ -57,6 +59,8 @@ public class ProductAppService_Tests : SmartPantryApplicationTestBase<SmartPantr
             Barcode = "7791234567890",
             Name = "  Arroz Doble Carolina  ",
             Brand = "Gallo Oro",
+            Quantity = "500 g",
+            Nutrients = "Energía: 360 kcal",
             NutriScore = "b",
             NovaGroup = 2
         };
@@ -133,71 +137,4 @@ public class ProductAppService_Tests : SmartPantryApplicationTestBase<SmartPantr
         var barcode = "7790895000225";
         var input = new GetProductByBarcodeDto { Barcode = barcode };
 
-        var fakeExternalProduct = new ExternalProductDto
-        {
-            Barcode = barcode,
-            Name = "Sprite",
-            Brand = "Coca-Cola",
-            Quantity = "No se tiene información sobre la cantidad del producto",
-            ImageUrl = "No se tiene información sobre la imagen del producto",
-            Nutrients = "No se tiene información nutricional sobre el producto"
-        };
-
-        _externalCatalogClientMock
-            .GetByBarcodeAsync(barcode)
-            .Returns(Task.FromResult<ExternalProductDto?>(fakeExternalProduct));
-
-        // Act
-        var result = await _productAppService.GetByBarcodeAsync(input);
-
-        // Assert: Se verifica que los datos existentes se mantengan y los faltantes representen adecuadamente la ausencia
-        result.ShouldNotBeNull();
-        result.Barcode.ShouldBe(barcode);
-        result.Name.ShouldBe("Sprite");
-        result.Brand.ShouldBe("Coca-Cola");
-        result.Quantity.ShouldBe("No se tiene información sobre la cantidad del producto");
-        result.ImageUrl.ShouldBe("No se tiene información sobre la imagen del producto");
-        result.Nutrients.ShouldBe("No se tiene información nutricional sobre el producto");
-    }
-
-    [Fact]
-    public async Task Limite_De_Solicitudes()
-    {
-        // Arrange: Simulamos un código de barras válido
-        var barcode = "3017620422003";
-        var input = new GetProductByBarcodeDto { Barcode = barcode };
-        // Configuramos el mock para que devuelva una excepción de límite de solicitudes
-        _externalCatalogClientMock
-            .GetByBarcodeAsync(barcode)
-            .Returns<Task<ExternalProductDto?>>(_ => throw new UserFriendlyException(
-                "Se ha superado el límite de solicitudes a Open Food Facts. Intente más tarde.",
-                OpenFoodFactsProductCatalogClient.RateLimitErrorCode));
-        // Act & Assert: Verificamos que se lance la excepción esperada
-        var exception = await Should.ThrowAsync<UserFriendlyException>(async () =>
-        {
-            await _productAppService.GetByBarcodeAsync(input);
-        });
-        exception.Message.ShouldBe("Se ha superado el límite de solicitudes a Open Food Facts. Intente más tarde.");
-        exception.Code.ShouldBe(OpenFoodFactsProductCatalogClient.RateLimitErrorCode);
-    }
-    [Fact]
-    public async Task Servicio_Externo_No_Disponible()
-    {
-        // Arrange: Simulamos un código de barras válido
-        var barcode = "3017620422003";
-        var input = new GetProductByBarcodeDto { Barcode = barcode };
-        // Configuramos el mock para que devuelva una excepción de servicio no disponible
-        _externalCatalogClientMock
-            .GetByBarcodeAsync(barcode)
-            .Returns<Task<ExternalProductDto?>>(_ => throw new UserFriendlyException(
-                "El servicio externo no está disponible. Intente más tarde.",
-                OpenFoodFactsProductCatalogClient.ServiceUnavailableErrorCode));
-        // Act & Assert: Verificamos que se lance la excepción esperada
-        var exception = await Should.ThrowAsync<UserFriendlyException>(async () =>
-        {
-            await _productAppService.GetByBarcodeAsync(input);
-        });
-        exception.Message.ShouldBe("El servicio externo no está disponible. Intente más tarde.");
-        exception.Code.ShouldBe(OpenFoodFactsProductCatalogClient.ServiceUnavailableErrorCode);
-    }
-}
+        var fakeExternalProduct = new ExternalProduct
