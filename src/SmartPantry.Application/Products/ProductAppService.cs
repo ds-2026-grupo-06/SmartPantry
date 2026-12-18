@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
@@ -34,11 +35,25 @@ public class ProductsAppService :
 
     public override async Task<ProductDto> CreateAsync(CreateUpdateProductDto input)
     {
+        var normalizedBarcode = input.Barcode.Trim();
+
+        var existingProduct = await _repository.FirstOrDefaultAsync(x => x.Barcode == normalizedBarcode);
+        if (existingProduct != null)
+        {
+            throw new BusinessException("SmartPantry:DuplicateBarcode")
+                .WithData("Barcode", normalizedBarcode);
+        }
         var product = new Product(
             GuidGenerator.Create(),
-            input.Barcode,
+            normalizedBarcode,
             input.Name,
             input.Brand,
+            input.Quantity,
+            input.ImageUrl,
+            input.Nutrients,
+            input.Categorias,
+            input.Ingredientes,
+            input.Alergenos,
             input.NutriScore,
             input.NovaGroup
         );
@@ -52,7 +67,7 @@ public class ProductsAppService :
     {
         var product = await _repository.GetAsync(id);
 
-        product.UpdateDetails(input.Name, input.Brand, input.NutriScore, input.NovaGroup);
+        product.UpdateDetails(input.Name, input.Brand, input.Quantity, input.ImageUrl, input.Nutrients, input.Categorias, input.Ingredientes, input.Alergenos, input.NutriScore, input.NovaGroup);
 
         await _repository.UpdateAsync(product);
 

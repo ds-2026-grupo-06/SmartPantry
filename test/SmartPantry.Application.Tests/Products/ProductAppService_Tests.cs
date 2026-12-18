@@ -29,9 +29,11 @@ public class ProductAppService_Tests : SmartPantryApplicationTestBase<SmartPantr
         // 1. REGISTRAR
         var createInput = new CreateUpdateProductDto
         {
-            Barcode = "7791234567890",
+            Barcode = "7799999999991",
             Name = "  Arroz Integral  ",
             Brand = "  Gallo  ",
+            Quantity = "1 kg",
+            Nutrients = "Energía: 350 kcal",
             NutriScore = "a",
             NovaGroup = 1
         };
@@ -44,7 +46,7 @@ public class ProductAppService_Tests : SmartPantryApplicationTestBase<SmartPantr
         // 2. CONSULTAR
         var fetchedProduct = await _productAppService.GetAsync(createdProduct.Id);
         fetchedProduct.ShouldNotBeNull();
-        fetchedProduct.Barcode.ShouldBe("7791234567890");
+        fetchedProduct.Barcode.ShouldBe("7799999999991");
 
         // 3. LISTAR
         var listResult = await _productAppService.GetListAsync(new PagedAndSortedResultRequestDto());
@@ -54,9 +56,11 @@ public class ProductAppService_Tests : SmartPantryApplicationTestBase<SmartPantr
         // 4. MODIFICAR
         var updateInput = new CreateUpdateProductDto
         {
-            Barcode = "7791234567890",
+            Barcode = "7799999999991",
             Name = "  Arroz Doble Carolina  ",
             Brand = "Gallo Oro",
+            Quantity = "500 g",
+            Nutrients = "Energía: 360 kcal",
             NutriScore = "b",
             NovaGroup = 2
         };

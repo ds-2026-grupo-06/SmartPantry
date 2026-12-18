@@ -30,9 +30,16 @@ public class SmartPantryDataSeederContributor
                 new Product(
                     _guidGenerator.Create(),
                     "8412345678901",
+
                     "Bebida de Almendras Sin Azúcar",
                     "AlmondGreen",
                     "B",
+                    null,
+                    "Nutrientes",
+                    null,
+                    null,
+                    null,
+                    "A",
                     4
                 ),
                 autoSave: true
@@ -45,6 +52,12 @@ public class SmartPantryDataSeederContributor
                     "Galletas de Avena Integrales",
                     "NaturaLife",
                     "A",
+                    null,
+                    "Nutrientes",
+                    null,
+                    null,
+                    null,
+                    "B",
                     3
                 ),
                 autoSave: true
