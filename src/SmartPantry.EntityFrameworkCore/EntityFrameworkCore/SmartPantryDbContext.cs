@@ -91,11 +91,17 @@ public class SmartPantryDbContext :
                 SmartPantryConsts.DbSchema);
             p.ConfigureByConvention(); //auto configure for the base class props
             p.Property(x => x.Barcode).IsRequired().HasMaxLength(50);
+            p.HasIndex(x => x.Barcode).IsUnique();
             p.Property(x => x.Name).IsRequired().HasMaxLength(128);
             p.Property(x => x.Brand).IsRequired().HasMaxLength(128);
-            p.Property(x => x.NutriScore).IsRequired().HasMaxLength(5);
-            p.Property(x => x.NovaGroup).IsRequired().HasMaxLength(5);
-
+            p.Property(x => x.Quantity).IsRequired().HasMaxLength(128);
+            p.Property(x => x.ImageUrl).HasMaxLength(256);
+            p.Property(x => x.Nutrients).IsRequired().HasMaxLength(256);
+            p.Property(x => x.Categorias).HasMaxLength(256);
+            p.Property(x => x.Ingredientes).HasMaxLength(256);
+            p.Property(x => x.Alergenos).HasMaxLength(256);
+            p.Property(x => x.NutriScore).IsRequired(false).HasMaxLength(5);
+            p.Property(x => x.NovaGroup).IsRequired(false);
         });
 
         builder.Entity<PantryItem>(p =>
