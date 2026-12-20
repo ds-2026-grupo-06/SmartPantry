@@ -1,1 +1,195 @@
-<p>agregar works!</p>
+<div class="container py-4" style="max-width: 640px;">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Agregar Nuevo Producto</h2>
+    <a routerLink="/productos" class="btn btn-outline-secondary btn-sm">Volver</a>
+  </div>
+
+  @if (mensajeError()) {
+  <div class="alert alert-danger">{{ mensajeError() }}</div>
+  }
+  @if (mensajeExito()) {
+  <div class="alert alert-success">{{ mensajeExito() }}</div>
+  }
+
+  @if (cargando()) {
+  <div class="card p-4 text-center">
+    <p class="text-muted mb-0">Cargando...</p>
+  </div>
+  } @else {
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <form [formGroup]="productForm" (ngSubmit)="crearProducto()">
+
+        <div class="mb-3">
+          <label for="barcode" class="form-label">Código de barras</label>
+          <input id="barcode"
+                 type="text"
+                 class="form-control"
+                 formControlName="barcode"
+                 placeholder="Ej: 7791234567890" />
+          @if (productForm.get('barcode')?.touched && productForm.get('barcode')?.invalid) {
+          <small class="text-danger">
+            El código de barras es obligatorio.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="name" class="form-label">Nombre</label>
+          <input id="name"
+                 type="text"
+                 class="form-control"
+                 formControlName="name"
+                 placeholder="Ej: palmitos" />
+          @if (productForm.get('name')?.touched && productForm.get('name')?.invalid) {
+          <small class="text-danger">
+            Ingrese un nombre de producto válido.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="brand" class="form-label">Marca</label>
+          <input id="brand"
+                 type="text"
+                 class="form-control"
+                 formControlName="brand"
+                 placeholder="Ej: cumana" />
+          @if (productForm.get('brand')?.touched && productForm.get('brand')?.invalid) {
+          <small class="text-danger">
+            Ingrese una marca válida.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="quantity" class="form-label">Cantidad</label>
+          <input id="quantity"
+                 type="text"
+                 class="form-control"
+                 formControlName="quantity"
+                 placeholder="Ej: 200gr, 100ml, 1kg" />
+          @if (productForm.get('quantity')?.touched && productForm.get('quantity')?.invalid) {
+          <small class="text-danger">
+            Ingrese una cantidad válida.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="imageUrl" class="form-label">Imagen (Opcional)</label>
+          <input id="imageUrl"
+                 type="text"
+                 class="form-control"
+                 formControlName="imageUrl"
+                 placeholder="URL" />
+          @if (productForm.get('imageUrl')?.touched && productForm.get('imageUrl')?.invalid) {
+          <small class="text-danger">
+            Ingrese una URL válida.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="nutrients" class="form-label">Nutrientes</label>
+          <input id="nutrients"
+                 type="text"
+                 class="form-control"
+                 formControlName="nutrients"
+                 placeholder="" />
+          @if (productForm.get('nutrients')?.touched && productForm.get('nutrients')?.invalid) {
+          <small class="text-danger">
+            Ingrese nutrientes válidos.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="categorias" class="form-label">Categorías (Opcional)</label>
+          <input id="categorias"
+                 type="text"
+                 class="form-control"
+                 formControlName="categorias"
+                 placeholder="" />
+          @if (productForm.get('categorias')?.touched && productForm.get('categorias')?.invalid) {
+          <small class="text-danger">
+            Ingrese categorías válidas.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="ingredientes" class="form-label">Ingredientes (Opcional)</label>
+          <input id="ingredientes"
+                 type="text"
+                 class="form-control"
+                 formControlName="ingredientes"
+                 placeholder="" />
+          @if (productForm.get('ingredientes')?.touched && productForm.get('ingredientes')?.invalid) {
+          <small class="text-danger">
+            Ingrese ingredientes válidos.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="alergenos" class="form-label">Alérgenos (Opcional)</label>
+          <input id="alergenos"
+                 type="text"
+                 class="form-control"
+                 formControlName="alergenos"
+                 placeholder="" />
+          @if (productForm.get('alergenos')?.touched && productForm.get('alergenos')?.invalid) {
+          <small class="text-danger">
+            Ingrese alérgenos válidos.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="nutriScore" class="form-label">Nutri Score (Opcional)</label>
+          <input id="nutriScore"
+                 type="text"
+                 class="form-control"
+                 formControlName="nutriScore"
+                 placeholder="" />
+          @if (productForm.get('nutriScore')?.touched && productForm.get('nutriScore')?.invalid) {
+          <small class="text-danger">
+            Ingrese Nutri Score válido.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="novaGroup" class="form-label">Nova Group (Opcional)</label>
+          <input id="novaGroup"
+                 type="number"
+                 class="form-control"
+                 formControlName="novaGroup"
+                 placeholder="" />
+          @if (productForm.get('novaGroup')?.touched && productForm.get('novaGroup')?.invalid) {
+          <small class="text-danger">
+            Ingrese Nova Group válido (entre 1 y 4).
+          </small>
+          }
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="descartarCambios()"
+                  [disabled]="guardando()">
+            Descartar cambios
+          </button>
+          <button type="submit"
+                  class="btn btn-primary"
+                  [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Agregar producto' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+  }
+</div>
