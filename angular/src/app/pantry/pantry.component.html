@@ -25,7 +25,7 @@
 
   <h4 class="text-center my-3">Ítems disponibles</h4>
 
-  @if (list.isLoading) {
+  @if (list.isLoading$ | async) {
   <div class="alert alert-info text-center">Cargando despensa...</div>
   } @else if (itemsDisponibles.length === 0) {
   <div class="alert alert-info text-center">No hay ítems disponibles en tu despensa.</div>
