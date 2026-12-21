@@ -73,7 +73,8 @@ public class PantryItemAppService : CrudAppService<
             input.Estado,
             input.FechaVencimiento,
             input.Cantidad,
-            input.Unidad
+            input.Unidad,
+            input.Nota
         );
 
         await _repository.InsertAsync(pantryItem, autoSave: true);
@@ -89,6 +90,7 @@ public class PantryItemAppService : CrudAppService<
         pantryItem.ActualizarFechaVencimiento(input.FechaVencimiento);
         pantryItem.ActualizarCantidad(input.Cantidad);
         pantryItem.ActualizarUnidad(input.Unidad);
+        pantryItem.ActualizarNota(input.Nota);
 
         await _repository.UpdateAsync(pantryItem, autoSave: true);
         return ObjectMapper.Map<PantryItem, PantryItemDto>(pantryItem);
@@ -156,11 +158,51 @@ public class PantryItemAppService : CrudAppService<
         return ObjectMapper.Map<PantryItem, PantryItemDto>(pantryItem);
     }
 
+    // RF-14: Actualizar nota privada (solo propietario)
+    public async Task<PantryItemDto> ActualizarNotaAsync(Guid id, string? nota)
+    {
+        if (nota != null && nota.Length > 500)
+        {
+            throw new AbpValidationException(
+                "La nota supera la longitud máxima permitida (500 caracteres).",
+                new List<ValidationResult> { new("La nota supera la longitud máxima permitida (500 caracteres).", new[] { nameof(nota) }) }
+            );
+        }
+
+        var pantryItem = await ObtenerItemPropioAsync(id);
+        pantryItem.ActualizarNota(nota);
+        await _repository.UpdateAsync(pantryItem, autoSave: true);
+        return ObjectMapper.Map<PantryItem, PantryItemDto>(pantryItem);
+    }
+
     public async Task<List<PantryItemDto>> ListarPorNombreAsync(string nombreProducto)
     {
         var currentUserId = CurrentUser.GetId();
         var pantryItems = await _repository.GetListAsync(p =>
             p.IdPropietario == currentUserId && p.NombreProducto.Contains(nombreProducto));
+        return ObjectMapper.Map<List<PantryItem>, List<PantryItemDto>>(pantryItems);
+    }
+
+    // RF-13: Listar ítems propios vencidos o próximos a vencer según umbral configurable
+    public async Task<List<PantryItemDto>> ListarProximosAVencerAsync(int umbralDias = PantryExpirationManager.UmbralDias)
+    {
+        if (umbralDias < 0)
+        {
+            throw new AbpValidationException(
+                "El umbral de días no puede ser negativo.",
+                new List<ValidationResult> { new("El umbral de días no puede ser negativo.", new[] { nameof(umbralDias) }) }
+            );
+        }
+
+        var currentUserId = CurrentUser.GetId();
+        var fechaLimite = DateTime.Now.Date.AddDays(umbralDias);
+
+        var pantryItems = await _repository.GetListAsync(p =>
+            p.IdPropietario == currentUserId &&
+            p.Estado == EstadoPantryItem.Disponible &&
+            p.FechaVencimiento.HasValue &&
+            p.FechaVencimiento.Value.Date <= fechaLimite);
+
         return ObjectMapper.Map<List<PantryItem>, List<PantryItemDto>>(pantryItems);
     }
 
