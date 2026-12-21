@@ -4,7 +4,7 @@ import { CoreModule, ListService, LocalizationPipe } from '@abp/ng.core';
 import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
 import { PantryItemService, PantryItemDto, CreateUpdatePantryItemDto } from '@proxy/pantry-items';
 import { MatDialog, MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
-import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, FormsModule, ValidationErrors, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { catchError, throwError } from 'rxjs';
@@ -62,16 +62,27 @@ export function normalizarUnidadOpcional(valor: any): string | null {
   return limpia === '' ? null : limpia;
 }
 
+export function normalizarNotaOpcional(valor: any): string | null {
+  if (valor === null || valor === undefined) {
+    return null;
+  }
+  const limpia = String(valor).trim();
+  return limpia === '' ? null : limpia;
+}
+
 @Component({
   selector: 'app-pantry',
   standalone: true,
-  imports: [CommonModule, CoreModule],
+  imports: [CommonModule, CoreModule, FormsModule],
   providers: [ListService],
   templateUrl: './pantry.component.html'
 })
 export class PantryComponent implements OnInit {
   itemsDisponibles: PantryItemDto[] = [];
   itemsConsumidos: PantryItemDto[] = [];
+
+  // RF-13: Umbral configurable en días (por defecto 3 días, alineado con el backend)
+  umbralDias = 3;
 
   hasError = false;
 
@@ -121,6 +132,63 @@ export class PantryComponent implements OnInit {
     return new Date(fecha);
   }
 
+  // RF-13: Cálculo de días restantes respecto a la fecha local de hoy
+  obtenerDiasRestantes(fecha?: string | null): number | null {
+    const fechaVenc = this.obtenerFechaLocal(fecha);
+    if (!fechaVenc) {
+      return null;
+    }
+    const hoy = new Date();
+    const hoySoloFecha = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    const diffMs = fechaVenc.getTime() - hoySoloFecha.getTime();
+    return Math.round(diffMs / (1000 * 60 * 60 * 24));
+  }
+
+  obtenerEstadoVencimiento(item: PantryItemDto): 'vencido' | 'proximo' | 'aldia' | 'sinfecha' {
+    const dias = this.obtenerDiasRestantes(item.fechaVencimiento);
+    if (dias === null) {
+      return 'sinfecha';
+    }
+    if (dias < 0) {
+      return 'vencido';
+    }
+    if (dias <= this.umbralDias) {
+      return 'proximo';
+    }
+    return 'aldia';
+  }
+
+  obtenerClaseTarjeta(item: PantryItemDto): string {
+    const estado = this.obtenerEstadoVencimiento(item);
+    switch (estado) {
+      case 'vencido':
+        return 'border-start border-danger border-4';
+      case 'proximo':
+        return 'border-start border-warning border-4';
+      case 'aldia':
+        return 'border-start border-success border-4';
+      default:
+        return '';
+    }
+  }
+
+  obtenerTextoVencimiento(item: PantryItemDto): string {
+    const dias = this.obtenerDiasRestantes(item.fechaVencimiento);
+    if (dias === null) {
+      return 'Sin vencimiento';
+    }
+    if (dias < 0) {
+      return `Vencido hace ${Math.abs(dias)} día(s)`;
+    }
+    if (dias === 0) {
+      return 'Vence hoy';
+    }
+    if (dias <= this.umbralDias) {
+      return `Vence en ${dias} día(s)`;
+    }
+    return 'Al día';
+  }
+
   eliminar(item: PantryItemDto): void {
     this.confirmation
       .warn('::Pantry:DeleteConfirmMessage', '::Pantry:DeleteConfirmTitle')
@@ -141,7 +209,8 @@ export class PantryComponent implements OnInit {
         cantidad: item.cantidad,
         unidad: item.unidad,
         fechaven: item.fechaVencimiento,
-        estado: item.estado
+        estado: item.estado,
+        nota: (item as any).nota ?? null // RF-14
       }
     });
 
@@ -156,13 +225,14 @@ export class PantryComponent implements OnInit {
       if (item.id) {
         const fechaFormateada = formatearFechaLocalIso(resultado.fechaven);
         const nuevoEstado = resultado.esConsumido ? 1 : 0;
-        const datosActualizados: CreateUpdatePantryItemDto = {
+        const datosActualizados: CreateUpdatePantryItemDto & { nota?: string | null } = {
           idPropietario: item.idPropietario!,
           nombreProducto: item.nombreProducto!,
           cantidad: normalizarCantidadOpcional(resultado.cantidad),
           unidad: normalizarUnidadOpcional(resultado.unidad),
           fechaVencimiento: fechaFormateada,
-          estado: nuevoEstado
+          estado: nuevoEstado,
+          nota: normalizarNotaOpcional(resultado.nota) // RF-14
         };
 
         this.pantryService.update(item.id, datosActualizados).subscribe(() => {
@@ -201,6 +271,7 @@ export class MiModalComponent implements OnInit {
       cantidad: [this.data?.cantidad ?? null, [Validators.min(0)]],
       unidad: [this.data?.unidad ?? null, [Validators.maxLength(32)]],
       fechaven: [fechaFormateada, [fechaValidaValidator]],
+      nota: [this.data?.nota ?? null, [Validators.maxLength(500)]], // RF-14
       esConsumido: [yaEstaConsumido]
     });
   }
@@ -229,13 +300,14 @@ export class MiModalComponent implements OnInit {
 
       const formVal = this.miFormulario.value;
       const fechaFormateada = formatearFechaLocalIso(formVal.fechaven);
-      const datosActualizados: CreateUpdatePantryItemDto = {
+      const datosActualizados: CreateUpdatePantryItemDto & { nota?: string | null } = {
         idPropietario: item.idPropietario!,
         nombreProducto: item.nombreProducto!,
         cantidad: normalizarCantidadOpcional(formVal.cantidad),
         unidad: normalizarUnidadOpcional(formVal.unidad),
         fechaVencimiento: fechaFormateada,
-        estado: formVal.esConsumido ? 1 : 0
+        estado: formVal.esConsumido ? 1 : 0,
+        nota: normalizarNotaOpcional(formVal.nota) // RF-14
       };
 
       this.pantryService.update(item.id, datosActualizados, { skipHandleError: true }).subscribe({

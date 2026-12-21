@@ -42,6 +42,16 @@ export class PantryItemService {
     { apiName: this.apiName,...config });
   
 
+  actualizarNota = (id: string, nota: string, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, PantryItemDto>({
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      url: `/api/app/pantry-item/${id}/actualizar-nota`,
+      params: { nota },
+    },
+    { apiName: this.apiName,...config });
+  
+
   actualizarUnidad = (id: string, unidad: string, config?: Partial<Rest.Config>) =>
     this.restService.request<any, PantryItemDto>({
       method: 'POST',
@@ -103,6 +113,16 @@ export class PantryItemService {
       headers: { Accept: 'application/json' },
       url: '/api/app/pantry-item/listar-por-nombre',
       params: { nombreProducto },
+    },
+    { apiName: this.apiName,...config });
+  
+
+  listarProximosAVencer = (umbralDias: number = 3, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, PantryItemDto[]>({
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      url: '/api/app/pantry-item/listar-proximos-aVencer',
+      params: { umbralDias },
     },
     { apiName: this.apiName,...config });
   
