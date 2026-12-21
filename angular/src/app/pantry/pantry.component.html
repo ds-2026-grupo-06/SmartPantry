@@ -1,142 +1,109 @@
-<div class="container mt-4">
-  <h1>{{ '::Menu:MyPantry' | abpLocalization }}</h1>
-  <h2 align="center">{{ '::Pantry:AvailableItems' | abpLocalization }}</h2>
+<div class="container-fluid py-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="mb-0">Mi despensa</h2>
 
-  <!-- 1. CARGA -->
-  <div *ngIf="list.isLoading$ | async" class="alert alert-info">
-    {{ '::Pantry:Loading' | abpLocalization }}
+    <!-- RF-13: Selector de umbral de vencimiento -->
+    <div class="d-flex align-items-center gap-2">
+      <label for="umbralDias" class="form-label mb-0 text-nowrap">
+        Avisar vencimientos con (días):
+      </label>
+      <select id="umbralDias" class="form-select form-select-sm" style="width: auto;" [(ngModel)]="umbralDias">
+        <option [ngValue]="3">3 días</option>
+        <option [ngValue]="7">7 días</option>
+        <option [ngValue]="15">15 días</option>
+        <option [ngValue]="30">30 días</option>
+      </select>
+    </div>
   </div>
 
-  <!-- 2. ERROR -->
-  <div *ngIf="hasError && !(list.isLoading$ | async)" class="alert alert-danger d-flex justify-content-between align-items-center">
-    <span>{{ '::Pantry:Error' | abpLocalization }}</span>
-    <button class="btn btn-outline-danger btn-sm" (click)="reintentar()">
-      {{ '::Pantry:Retry' | abpLocalization }}
-    </button>
+  @if (hasError) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span>No se pudo cargar la despensa.</span>
+    <button class="btn btn-sm btn-outline-danger" (click)="reintentar()">Reintentar</button>
   </div>
+  }
 
-  <!-- 3. LISTA VACÍA -->
-  <div *ngIf="!(list.isLoading$ | async) && !hasError && itemsDisponibles.length === 0" class="alert alert-warning">
-    {{ '::Pantry:Empty' | abpLocalization }}
-  </div>
+  <h4 class="text-center my-3">Ítems disponibles</h4>
 
-  <!-- 4. RESULTADOS -->
-  <div *ngIf="!(list.isLoading$ | async) && !hasError && itemsDisponibles.length > 0" class="row mt-3">
-    <div class="col-12 col-md-6 col-lg-4 mb-3" *ngFor="let item of itemsDisponibles">
-      <div class="card h-100 shadow-sm">
+  @if (itemsDisponibles.length === 0) {
+  <div class="alert alert-info text-center">No hay ítems disponibles en tu despensa.</div>
+  } @else {
+  <div class="row g-3">
+    @for (item of itemsDisponibles; track item.id) {
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card shadow-sm h-100" [ngClass]="obtenerClaseTarjeta(item)">
         <div class="card-body">
-          <h5 class="card-title text-primary">{{ item.nombreProducto }}</h5>
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <h5 class="card-title text-primary mb-0">{{ item.nombreProducto }}</h5>
 
-          <p class="card-text mb-1">
-            <strong>{{ '::Pantry:ExpirationDate' | abpLocalization }}:</strong>
-            <ng-container *ngIf="item.fechaVencimiento; else sinVencimiento">
-              {{ obtenerFechaLocal(item.fechaVencimiento) | date:'shortDate' }}
-            </ng-container>
+            <!-- RF-13: Badge visual según vencimiento -->
+            @switch (obtenerEstadoVencimiento(item)) {
+            @case ('vencido') {
+            <span class="badge bg-danger">{{ obtenerTextoVencimiento(item) }}</span>
+            }
+            @case ('proximo') {
+            <span class="badge bg-warning text-dark">{{ obtenerTextoVencimiento(item) }}</span>
+            }
+            @case ('aldia') {
+            <span class="badge bg-success">{{ obtenerTextoVencimiento(item) }}</span>
+            }
+            @default {
+            <span class="badge bg-secondary">Sin vencimiento</span>
+            }
+            }
+          </div>
+
+          <p class="mb-1">
+            <strong>Vencimiento:</strong>
+            {{ item.fechaVencimiento ? (obtenerFechaLocal(item.fechaVencimiento) | date:'d/M/yy') : 'No informado' }}
           </p>
-          <ng-template #sinVencimiento>
-            <span class="text-muted fst-italic">{{ '::Pantry:MissingData' | abpLocalization }}</span>
-          </ng-template>
+          <p class="mb-1"><strong>Cantidad:</strong> {{ item.cantidad ?? 'No informado' }}</p>
+          <p class="mb-2"><strong>Unidad:</strong> {{ item.unidad || 'No informado' }}</p>
 
-          <p class="card-text mb-1">
-            <strong>{{ '::Pantry:Quantity' | abpLocalization }}:</strong>
-            <ng-container *ngIf="item.cantidad !== null && item.cantidad !== undefined; else sinCantidad">
-              {{ item.cantidad }}
-            </ng-container>
+          <!-- RF-14: Nota privada -->
+          @if ($any(item).nota) {
+          <p class="small text-muted bg-light p-2 rounded mb-2">
+            <strong>Nota:</strong> {{ $any(item).nota }}
           </p>
-          <ng-template #sinCantidad>
-            <span class="text-muted fst-italic">{{ '::Pantry:MissingData' | abpLocalization }}</span>
-          </ng-template>
+          }
 
-          <p class="card-text mb-1">
-            <strong>{{ '::Pantry:Unit' | abpLocalization }}:</strong>
-            <ng-container *ngIf="item.unidad; else sinUnidad">
-              {{ item.unidad }}
-            </ng-container>
-          </p>
-          <ng-template #sinUnidad>
-            <span class="text-muted fst-italic">{{ '::Pantry:MissingData' | abpLocalization }}</span>
-          </ng-template>
-
-          <div class="mt-2">
-            <button class="btn btn-sm btn-primary me-2" (click)="abrirModal(item)">
-              {{ '::Pantry:Edit' | abpLocalization }}
-            </button>
-            <button class="btn btn-sm btn-danger" (click)="eliminar(item)">
-              {{ '::Pantry:Delete' | abpLocalization }}
-            </button>
+          <div class="d-flex gap-2 mt-2">
+            <button class="btn btn-primary btn-sm" (click)="abrirModal(item)">Editar</button>
+            <button class="btn btn-danger btn-sm" (click)="eliminar(item)">Eliminar</button>
           </div>
         </div>
       </div>
     </div>
+    }
   </div>
+  }
 
-  <h2 align="center" class="mt-5">{{ '::Pantry:ConsumedItems' | abpLocalization }}</h2>
+  <h4 class="text-center mt-5 mb-3">Ítems consumidos (historial)</h4>
 
-  <!-- 1. CARGA CONSUMIDOS -->
-  <div *ngIf="list.isLoading$ | async" class="alert alert-info">
-    {{ '::Pantry:Loading' | abpLocalization }}
-  </div>
-
-  <!-- 2. ERROR CONSUMIDOS -->
-  <div *ngIf="hasError && !(list.isLoading$ | async)" class="alert alert-danger d-flex justify-content-between align-items-center">
-    <span>{{ '::Pantry:Error' | abpLocalization }}</span>
-    <button class="btn btn-outline-danger btn-sm" (click)="reintentar()">
-      {{ '::Pantry:Retry' | abpLocalization }}
-    </button>
-  </div>
-
-  <!-- 3. LISTA VACÍA CONSUMIDOS -->
-  <div *ngIf="!(list.isLoading$ | async) && !hasError && itemsConsumidos.length === 0" class="alert alert-warning">
-    {{ '::Pantry:EmptyConsumed' | abpLocalization }}
-  </div>
-
-  <!-- 4. RESULTADOS CONSUMIDOS -->
-  <div *ngIf="!(list.isLoading$ | async) && !hasError && itemsConsumidos.length > 0" class="row mt-3">
-    <div class="col-12 col-md-6 col-lg-4 mb-3" *ngFor="let itemConsumido of itemsConsumidos">
-      <div class="card h-100 shadow-sm">
+  @if (itemsConsumidos.length === 0) {
+  <div class="alert alert-warning text-center">No hay ítems consumidos en el historial.</div>
+  } @else {
+  <div class="row g-3">
+    @for (item of itemsConsumidos; track item.id) {
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card shadow-sm h-100 opacity-75">
         <div class="card-body">
-          <h5 class="card-title text-primary">{{ itemConsumido.nombreProducto }}</h5>
-
-          <p class="card-text mb-1">
-            <strong>{{ '::Pantry:ExpirationDate' | abpLocalization }}:</strong>
-            <ng-container *ngIf="itemConsumido.fechaVencimiento; else sinVencimientoConsumido">
-              {{ obtenerFechaLocal(itemConsumido.fechaVencimiento) | date:'shortDate' }}
-            </ng-container>
+          <h5 class="card-title text-secondary">{{ item.nombreProducto }}</h5>
+          <p class="mb-1"><strong>Cantidad:</strong> {{ item.cantidad ?? 'No informado' }}</p>
+          <p class="mb-2"><strong>Unidad:</strong> {{ item.unidad || 'No informado' }}</p>
+          @if ($any(item).nota) {
+          <p class="small text-muted bg-light p-2 rounded mb-2">
+            <strong>Nota:</strong> {{ $any(item).nota }}
           </p>
-          <ng-template #sinVencimientoConsumido>
-            <span class="text-muted fst-italic">{{ '::Pantry:MissingData' | abpLocalization }}</span>
-          </ng-template>
-
-          <p class="card-text mb-1">
-            <strong>{{ '::Pantry:Quantity' | abpLocalization }}:</strong>
-            <ng-container *ngIf="itemConsumido.cantidad !== null && itemConsumido.cantidad !== undefined; else sinCantidadConsumido">
-              {{ itemConsumido.cantidad }}
-            </ng-container>
-          </p>
-          <ng-template #sinCantidadConsumido>
-            <span class="text-muted fst-italic">{{ '::Pantry:MissingData' | abpLocalization }}</span>
-          </ng-template>
-
-          <p class="card-text mb-1">
-            <strong>{{ '::Pantry:Unit' | abpLocalization }}:</strong>
-            <ng-container *ngIf="itemConsumido.unidad; else sinUnidadConsumido">
-              {{ itemConsumido.unidad }}
-            </ng-container>
-          </p>
-          <ng-template #sinUnidadConsumido>
-            <span class="text-muted fst-italic">{{ '::Pantry:MissingData' | abpLocalization }}</span>
-          </ng-template>
-
-          <div class="mt-2">
-            <button class="btn btn-sm btn-primary me-2" (click)="abrirModal(itemConsumido)">
-              {{ '::Pantry:Edit' | abpLocalization }}
-            </button>
-            <button class="btn btn-sm btn-danger" (click)="eliminar(itemConsumido)">
-              {{ '::Pantry:Delete' | abpLocalization }}
-            </button>
+          }
+          <div class="d-flex gap-2 mt-2">
+            <button class="btn btn-outline-primary btn-sm" (click)="abrirModal(item)">Editar</button>
+            <button class="btn btn-outline-danger btn-sm" (click)="eliminar(item)">Eliminar</button>
           </div>
         </div>
       </div>
     </div>
+    }
   </div>
+  }
 </div>

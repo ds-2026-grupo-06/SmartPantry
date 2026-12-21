@@ -8,6 +8,7 @@ export interface CreateUpdatePantryItemDto {
   fechaVencimiento?: string | null;
   cantidad?: number | null;
   unidad?: string | null;
+  nota?: string | null;
 }
 
 export interface PantryItemDto extends AuditedEntityDto<string> {
@@ -17,4 +18,5 @@ export interface PantryItemDto extends AuditedEntityDto<string> {
   fechaVencimiento?: string | null;
   cantidad?: number | null;
   unidad?: string | null;
+  nota?: string | null;
 }
