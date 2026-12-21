@@ -115,6 +115,7 @@ public class SmartPantryDbContext :
             p.Property(x => x.FechaVencimiento).IsRequired(false);
             p.Property(x => x.Cantidad).IsRequired(false);
             p.Property(x => x.Unidad).IsRequired(false).HasMaxLength(32);
+            p.Property(x => x.Nota).IsRequired(false).HasMaxLength(500);
         });
 
         builder.Entity<PantryItemWarning>(p =>

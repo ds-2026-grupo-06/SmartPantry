@@ -23,6 +23,9 @@ public class CreateUpdatePantryItemDto : IValidatableObject
     [StringLength(32)]
     public string? Unidad { get; set; }
 
+    [StringLength(500)]
+    public string? Nota { get; set; } // RF-14
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (FechaVencimiento.HasValue && FechaVencimiento.Value == default)

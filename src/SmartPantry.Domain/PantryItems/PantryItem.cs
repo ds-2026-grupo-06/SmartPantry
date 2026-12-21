@@ -10,14 +10,22 @@ public class PantryItem : AuditedAggregateRoot<Guid>
     public EstadoPantryItem Estado { get; set; }
     public DateTime? FechaVencimiento { get; set; }
     public int? Cantidad { get; set; }
-    public String? Unidad { get; set; }
+    public string? Unidad { get; set; }
+    public string? Nota { get; set; } // RF-14
 
     public PantryItem()
     {
     }
 
-    public PantryItem(Guid id, Guid idPropietario, string nombreProducto, EstadoPantryItem estado, 
-        DateTime? fechaVencimiento = null, int? cantidad = null, string? unidad = null)
+    public PantryItem(
+        Guid id,
+        Guid idPropietario,
+        string nombreProducto,
+        EstadoPantryItem estado,
+        DateTime? fechaVencimiento = null,
+        int? cantidad = null,
+        string? unidad = null,
+        string? nota = null)
         : base(id)
     {
         IdPropietario = idPropietario;
@@ -26,6 +34,7 @@ public class PantryItem : AuditedAggregateRoot<Guid>
         FechaVencimiento = fechaVencimiento;
         Cantidad = cantidad;
         Unidad = unidad;
+        Nota = nota?.Trim();
     }
 
     public void ActualizarEstado(EstadoPantryItem estado)
@@ -37,12 +46,20 @@ public class PantryItem : AuditedAggregateRoot<Guid>
     {
         FechaVencimiento = fechaVencimiento;
     }
+
     public void ActualizarCantidad(int? cantidad)
     {
         Cantidad = cantidad;
     }
+
     public void ActualizarUnidad(string? unidad)
     {
         Unidad = unidad;
+    }
+
+    // RF-14
+    public void ActualizarNota(string? nota)
+    {
+        Nota = string.IsNullOrWhiteSpace(nota) ? null : nota.Trim();
     }
 }

@@ -74,6 +74,10 @@ namespace SmartPantry.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
+                    b.Property<string>("Nota")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Unidad")
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
@@ -225,6 +229,9 @@ namespace SmartPantry.Migrations
                         .HasColumnType("nvarchar(128)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Barcode")
+                        .IsUnique();
 
                     b.ToTable("AppProducts", (string)null);
                 });
